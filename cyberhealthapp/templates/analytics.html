@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Health — Аналітика кіберзагроз</title>
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}?v={% now "U" %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .btn-incident {
+            background-color: #0d47a1;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+            text-decoration: none;
+            display: inline-block;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<header class="navbar">
+    <a href="{% url 'index' %}" class="logo-link">
+        <img src="{% static 'images/logo2.png' %}" alt="Лого" class="logo-img">
+        <span class="logo-text">Cyber Health</span>
+    </a>
+    <nav class="nav-buttons">
+        {% if user.is_authenticated %}
+            <span class="welcome">Вітаємо, <b>{{ user.username }}</b></span>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-logout">Вийти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-login">Увійти</a>
+            <a href="{% url 'register' %}" class="btn btn-register">Реєстрація</a>
+        {% endif %}
+    </nav>
+</header>
+
+<h1 style="text-align:center;">Аналітика кіберзагроз</h1>
+
+<div style="text-align:center;">
+    <a href="{% url 'incidents' %}" class="btn-incident">Переглянути інциденти</a>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-container">
+        <h2>Інциденти за країнами</h2>
+        <canvas id="countryChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h2>Інциденти за галузями</h2>
+        <canvas id="industryChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h2>Інциденти за типами атак</h2>
+        <canvas id="attackTypeChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h2>Розподіл за критичністю</h2>
+        <canvas id="severityChart"></canvas>
+    </div>
+
+    <div class="chart-container" style="grid-column: span 2;">
+        <h2>Динаміка інцидентів по місяцях</h2>
+        <canvas id="monthChart"></canvas>
+    </div>
+</div>
+
+{{ incidents_by_country|json_script:"country-data" }}
+{{ incidents_by_industry|json_script:"industry-data" }}
+{{ incidents_by_attack_type|json_script:"attack-data" }}
+{{ incidents_by_severity|json_script:"severity-data" }}
+{{ incidents_by_month|json_script:"month-data" }}
+
+<script>
+    const incidentsByCountry = JSON.parse(document.getElementById("country-data").textContent);
+    const incidentsByIndustry = JSON.parse(document.getElementById("industry-data").textContent);
+    const incidentsByAttackType = JSON.parse(document.getElementById("attack-data").textContent);
+    const incidentsBySeverity = JSON.parse(document.getElementById("severity-data").textContent);
+    const incidentsByMonth = JSON.parse(document.getElementById("month-data").textContent);
+
+    // --- Графік за країнами ---
+    new Chart(document.getElementById('countryChart'), {
+        type: 'bar',
+        data: {
+            labels: incidentsByCountry.map(item => item.country || "Невідомо"),
+            datasets: [{
+                label: 'Кількість',
+                data: incidentsByCountry.map(item => item.total),
+                backgroundColor: 'rgba(54, 162, 235, 0.7)'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('industryChart'), {
+        type: 'pie',
+        data: {
+            labels: incidentsByIndustry.map(item => item.industry__name || "Невідомо"),
+            datasets: [{
+                data: incidentsByIndustry.map(item => item.total),
+                backgroundColor: ['#ff6384','#ff9f40','#ffcd56','#4bc0c0','#36a2eb','#9966ff']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('attackTypeChart'), {
+        type: 'bar',
+        data: {
+            labels: incidentsByAttackType.map(item => item.attack_type__name || "Невідомо"),
+            datasets: [{
+                label: 'Кількість',
+                data: incidentsByAttackType.map(item => item.total),
+                backgroundColor: 'rgba(255, 99, 132, 0.7)'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('severityChart'), {
+        type: 'doughnut',
+        data: {
+            labels: incidentsBySeverity.map(item => {
+                if (item.severity === "low") return "Низька";
+                if (item.severity === "medium") return "Середня";
+                if (item.severity === "high") return "Висока";
+                return "Невідомо";
+            }),
+            datasets: [{
+                data: incidentsBySeverity.map(item => item.total),
+                backgroundColor: ['#4caf50','#ffeb3b','#f44336']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('monthChart'), {
+        type: 'line',
+        data: {
+            labels: incidentsByMonth.map(item => new Date(item.month).toLocaleDateString("uk-UA", { year: 'numeric', month: 'short'})),
+            datasets: [{
+                label: 'Інциденти',
+                data: incidentsByMonth.map(item => item.total),
+                fill: true,
+                borderColor: '#42a5f5',
+                backgroundColor: 'rgba(66, 165, 245, 0.2)',
+                tension: 0.3
+            }]
+        }
+    });
+</script>
+
+<footer>
+    Розробник сайту: Мазур Володимир<br>
+    Контактні дані: <a href="mailto:vovamazur677@gmail.com">vovamazur677@gmail.com</a><br>
+    &copy; CYBER HEALTH 2025
+</footer>
+</body>
+</html>

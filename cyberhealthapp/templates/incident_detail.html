@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ incident.title }} — Cyber Health</title>
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <a href="{% url 'index' %}" class="logo-link">
+            <img src="{% static 'images/logo2.png' %}" alt="Лого" class="logo-img">
+            <span class="logo-text">Cyber Health</span>
+        </a>
+    </header>
+
+    <main class="incident-content">
+        <h1>{{ incident.title }}</h1>
+        <p><b>Країна:</b> {{ incident.country }}</p>
+        <p><b>Дата інциденту:</b> {{ incident.date_incident }}</p>
+        <p><b>Критичність:</b> {{ incident.get_severity_display }}</p>
+        <p>{{ incident.description }}</p>
+        {% if incident.source %}
+            <p><a href="{{ incident.source }}" target="_blank">Джерело</a></p>
+        {% endif %}
+
+        <hr>
+        <h2>Коментарі</h2>
+        <div>
+            {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment-header">{{ comment.author.username }} <span class="comment-date">— {{ comment.created_at|date:"d.m.Y H:i" }}</span></div>
+                    <div class="comment-content">{{ comment.content }}</div>
+                </div>
+            {% empty %}
+                <p>Коментарів ще немає. Будьте першим!</p>
+            {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+            <form method="post" class="comment-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-login">Додати коментар</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Увійдіть</a>, щоб залишити коментар.</p>
+        {% endif %}
+    </main>
+
+    <footer>
+        Розробник сайту: Мазур Володимир<br>
+        Контактні дані: <a href="mailto:vovamazur677@gmail.com">vovamazur677@gmail.com</a><br>
+        &copy; CYBER HEALTH 2025
+    </footer>
+</body>
+</html>

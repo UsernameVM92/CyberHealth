@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Health — Головна</title>
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}?v={% now "U" %}">
+    <link rel="icon" href="data:;base64,=">
+    <style>
+        .btn-incident {
+            background-color: #0d47a1;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+            text-decoration: none;
+            display: inline-block;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<header class="navbar">
+    <a href="{% url 'index' %}" class="logo-link">
+        <img src="{% static 'images/logo2.png' %}" alt="Лого" class="logo-img">
+        <span class="logo-text">Cyber Health</span>
+    </a>
+    <nav class="nav-buttons">
+        {% if user.is_authenticated %}
+            <span class="welcome">Вітаємо, <b>{{ user.username }}</b></span>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-logout">Вийти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-login">Увійти</a>
+            <a href="{% url 'register' %}" class="btn btn-register">Реєстрація</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="content">
+    <h1>Система аналітики кіберзагроз</h1>
+    <p>Моніторинг інцидентів, статистика атак та рекомендації у реальному часі.</p>
+
+    <section class="welcome-text">
+        <h2>Ласкаво просимо до Cyber Health!</h2>
+        <p>
+            Тут ви знайдете актуальну інформацію про кіберінциденти,
+            інструменти аналітики та візуалізацію загроз.
+            Система допоможе швидко виявляти тенденції,
+            аналізувати ризики та приймати рішення для підвищення
+            кібербезпеки вашої організації.
+        </p>
+        <h2>Що ви знайдете на платформі</h2>
+        <ul>
+            <li>Повну базу інцидентів з можливістю пошуку та фільтрації.</li>
+            <li>Аналітичні дашборди з графіками та статистикою атак.</li>
+            <li>Інтерактивну візуалізацію тенденцій кіберзагроз за країнами та галузями.</li>
+            <li>Можливість залишати коментарі та обговорювати інциденти з аналітиками.</li>
+            <li>Звіти та експорти даних для внутрішніх та зовнішніх аудитів.</li>
+        </ul>
+        <a href="{% url 'incidents' %}" class="main-button">База інцидентів</a>
+        <a href="{% url 'analytics' %}" class="main-button">Аналітика</a>
+    </section>
+
+    <section class="news-section">
+        <h2 >Останні інциденти</h2>
+        <ul class="news-list">
+            {% for incident in incidents %}
+            <li class="news-item">
+                <div class="news-title">{{ incident.title }} ({{ incident.country }})</div>
+                <div class="news-meta">
+                    Дата: {{ incident.date_incident }} | Критичність: {{ incident.get_severity_display }}
+                </div>
+                <div class="news-desc">{{ incident.description|truncatewords:20 }}</div>
+                <a href="{% url 'incident_detail' incident.pk %}">Читати більше та коментарі</a>
+            </li>
+            {% empty %}
+            <li>Немає нових інцидентів.</li>
+            {% endfor %}
+        </ul>
+    </section>
+</main>
+
+<footer>
+    Розробник сайту: Мазур Володимир<br>
+    Контактні дані: <a href="mailto:vovamazur677@gmail.com">vovamazur677@gmail.com</a><br>
+    &copy; CYBER HEALTH 2025
+</footer>
+</body>
+</html>

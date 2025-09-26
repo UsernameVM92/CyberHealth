@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Health — База інцидентів</title>
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}?v={% now "U" %}">
+</head>
+<body>
+    <header class="navbar">
+        <a href="{% url 'index' %}" class="logo-link">
+            <img src="{% static 'images/logo2.png' %}" alt="Лого" class="logo-img">
+            <span class="logo-text">Cyber Health</span>
+        </a>
+        <nav class="nav-buttons">
+            {% if user.is_authenticated %}
+                <span class="welcome">Вітаємо, <b>{{ user.username }}</b></span>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-logout">Вийти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-login">Увійти</a>
+                <a href="{% url 'register' %}" class="btn btn-register">Реєстрація</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main >
+        <h1>Повна база інцидентів</h1>
+
+        <form method="get" class="filter-bar">
+            <select name="attack_type">
+                <option value="all">Усі типи атак</option>
+                {% for type in attack_types %}
+                    <option value="{{ type.id }}" {% if filter_values.attack_type|stringformat:"s" == type.id|stringformat:"s" %}selected{% endif %}>
+                        {{ type.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="industry">
+                <option value="all">Усі галузі</option>
+                {% for ind in industries %}
+                    <option value="{{ ind.id }}" {% if filter_values.industry|stringformat:"s" == ind.id|stringformat:"s" %}selected{% endif %}>
+                        {{ ind.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input type="text" name="country" placeholder="Країна" value="{{ filter_values.country }}">
+
+            <select name="severity">
+                <option value="all">Усі рівні критичності</option>
+                <option value="low" {% if filter_values.severity == 'low' %}selected{% endif %}>Низька</option>
+                <option value="medium" {% if filter_values.severity == 'medium' %}selected{% endif %}>Середня</option>
+                <option value="high" {% if filter_values.severity == 'high' %}selected{% endif %}>Висока</option>
+            </select>
+
+            <button type="submit" class="btn-incident">Фільтрувати</button>
+        </form>
+
+        <table class="incident-table">
+            <thead>
+                <tr>
+                    <th>Назва</th>
+                    <th>Тип атаки</th>
+                    <th>Галузь</th>
+                    <th>Країна</th>
+                    <th>Критичність</th>
+                    <th>Дата інциденту</th>
+                    <th>Джерело</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for incident in incidents %}
+                <tr>
+                    <td>{{ incident.title }}</td>
+                    <td>
+                        {% if incident.attack_type %}
+                            {{ incident.attack_type.name }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if incident.industry %}
+                            {{ incident.industry.name }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ incident.country }}</td>
+                    <td>{{ incident.get_severity_display }}</td>
+                    <td>{{ incident.date_incident }}</td>
+                    <td>
+                        {% if incident.source %}
+                            <a href="{{ incident.source }}" target="_blank">Посилання</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'incident_detail' incident.id %}" >Більше</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align:center;">Інциденти не знайдено</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+    <a href="?{{ request.GET.urlencode }}&export=excel" class="btn-incident" style="margin-top: 20px;">Експорт (Excel)</a>
+    <footer>
+        Розробник сайту: Мазур Володимир<br>
+        Контактні дані: <a href="mailto:vovamazur677@gmail.com">vovamazur677@gmail.com</a><br>
+        &copy; CYBER HEALTH 2025
+    </footer>
+</body>
+</html>

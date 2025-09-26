@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Health — Реєстрація</title>
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}?v={% now "U" %}">
+</head>
+<body>
+        <div class="form-container">
+            <h2>Реєстрація</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <label for="id_username">Ім'я користувача</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+
+                <label for="id_email">Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+
+                <label for="id_password1">Пароль</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+
+                <label for="id_password2">Підтвердження пароля</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+
+                <button type="submit" class="btn">Зареєструватися</button>
+            </form>
+            <div class="form-text">
+                Вже маєте акаунт? <a href="{% url 'login' %}">Увійти</a>
+            </div>
+        </div>
+    <footer>
+        Розробник сайту: Мазур Володимир<br>
+        Контактні дані: <a href="mailto:vovamazur677@gmail.com">vovamazur677@gmail.com</a><br>
+        &copy; CYBER HEALTH 2025
+    </footer>
+</body>
+</html>
